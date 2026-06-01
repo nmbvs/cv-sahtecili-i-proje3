@@ -1,0 +1,181 @@
+{
+  "name": "Professional AI CV Fraud Detection (Simulated AI & DB)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-trigger",
+      "name": "On clicking 'execute'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "body.candidate_name",
+              "value": "Ahmet Yılmaz"
+            },
+            {
+              "name": "body.cv_text",
+              "value": "2018-2022 yılları arasında Aperture Science şirketinde Baş Mühendis olarak çalıştım. Aynı tarihlerde tam zamanlı olarak Massive Dynamic şirketinde de araştırmacıydım."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-mock-data",
+      "name": "Simüle Edilmiş CV (Mock Data)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Veritabanı bağlantısı gerekmeden kara listeyi getiriyoruz.\nreturn [{\n  json: {\n    blacklisted_companies: [\"Aperture Science\", \"Massive Dynamic\", \"Vandelay Industries\"],\n    fraud_risk_level: \"High\"\n  }\n}];"
+      },
+      "id": "node-2",
+      "name": "Database (Fetch Blacklist)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cvText = $node[\"Simüle Edilmiş CV (Mock Data)\"].json[\"body\"][\"cv_text\"];\nconst blacklist = $node[\"Database (Fetch Blacklist)\"].json[\"blacklisted_companies\"];\n\nlet score = 10;\nlet matched = [];\n\nfor(let company of blacklist) {\n  if(cvText.includes(company)) {\n    matched.push(company);\n  }\n}\n\nlet report = \"Sıradışı bir durum tespit edilmedi.\";\nif(matched.length > 0) {\n  score = 98;\n  report = `AI Analiz Raporu: Özgeçmişte birbirine zıt düşen ${matched.join(' ve ')} şirketlerinde aynı anda tam zamanlı çalışma iddiaları tespit edildi. Bu şirketler aynı zamanda bilinen sahte kurumlar veritabanıyla eşleştiği için sahtecilik oranı çok yüksek.`;\n}\n\nreturn [{\n  json: {\n    analysis_status: \"Completed\",\n    fraud_score: score,\n    detailed_analysis: report\n  }\n}];"
+      },
+      "id": "node-3",
+      "name": "AI Fraud Analysis Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const scoreInfo = $node[\"AI Fraud Analysis Engine\"].json[\"detailed_analysis\"];\nconst candidate = $node[\"Simüle Edilmiş CV (Mock Data)\"].json[\"body\"][\"candidate_name\"];\n\n// Sonucu veritabanına kaydetmiş gibi yapıyoruz.\nreturn [{\n  json: {\n    db_status: \"Başarıyla veritabanına kaydedildi.\",\n    candidate_name: candidate,\n    ai_analysis_report: scoreInfo\n  }\n}];"
+      },
+      "id": "node-4",
+      "name": "Database (Save AI Result)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "completed"
+            },
+            {
+              "name": "candidate_name",
+              "value": "={{$node[\"Simüle Edilmiş CV (Mock Data)\"].json[\"body\"][\"candidate_name\"]}}"
+            },
+            {
+              "name": "ai_fraud_score",
+              "value": "={{$node[\"AI Fraud Analysis Engine\"].json[\"fraud_score\"]}}"
+            },
+            {
+              "name": "ai_analysis_result",
+              "value": "={{$node[\"AI Fraud Analysis Engine\"].json[\"detailed_analysis\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-5",
+      "name": "Format Final Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "On clicking 'execute'": {
+      "main": [
+        [
+          {
+            "node": "Simüle Edilmiş CV (Mock Data)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simüle Edilmiş CV (Mock Data)": {
+      "main": [
+        [
+          {
+            "node": "Database (Fetch Blacklist)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Database (Fetch Blacklist)": {
+      "main": [
+        [
+          {
+            "node": "AI Fraud Analysis Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Fraud Analysis Engine": {
+      "main": [
+        [
+          {
+            "node": "Database (Save AI Result)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Database (Save AI Result)": {
+      "main": [
+        [
+          {
+            "node": "Format Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "cv-fraud-detection-professional-no-db",
+  "tags": []
+}

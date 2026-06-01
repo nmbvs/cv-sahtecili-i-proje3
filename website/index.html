@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fraud Detection | Secure CV Analysis</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    
+    <main class="container">
+        <!-- Header Section -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Fraud<strong>Guard</strong></span>
+            </div>
+            <div class="status-badge">
+                <span class="pulse-dot"></span>
+                AI Core Online
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero" id="hero-section">
+            <h1>Yapay Zeka Destekli <br><span class="highlight">CV Sahtecilik</span> Tespiti</h1>
+            <p>Gelişmiş AI algoritmaları ve global veritabanı taraması ile özgeçmişlerdeki tutarsızlıkları ve sahte kurumları saniyeler içinde tespit edin.</p>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-container" id="upload-section">
+            <div class="upload-box" id="drop-zone">
+                <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt" hidden>
+                <div class="upload-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <h3>CV'yi Buraya Sürükleyin</h3>
+                <p>veya bilgisayarınızdan seçmek için <span class="browse-text">tıklayın</span></p>
+                <div class="supported-formats">Desteklenen Formatlar: PDF, DOCX, TXT</div>
+            </div>
+        </section>
+
+        <!-- Loading / Scanning Section -->
+        <section class="scanning-container hidden" id="scanning-section">
+            <div class="scanner">
+                <div class="scanner-laser"></div>
+                <div class="document-mockup">
+                    <div class="line w-80"></div>
+                    <div class="line w-60"></div>
+                    <div class="line w-90"></div>
+                    <div class="line w-40"></div>
+                </div>
+            </div>
+            <h3 class="scanning-title">Yapay Zeka Analiz Ediyor...</h3>
+            <ul class="scanning-steps">
+                <li id="step-1"><i class="fa-solid fa-circle-notch fa-spin"></i> Metin ayıklanıyor</li>
+                <li id="step-2" class="pending"><i class="fa-solid fa-circle-notch fa-spin"></i> Kara liste (Blacklist) kontrolü</li>
+                <li id="step-3" class="pending"><i class="fa-solid fa-circle-notch fa-spin"></i> Tarihsel tutarlılık analizi</li>
+                <li id="step-4" class="pending"><i class="fa-solid fa-circle-notch fa-spin"></i> Sahtecilik skoru hesaplanıyor</li>
+            </ul>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-container hidden" id="results-section">
+            <div class="results-header">
+                <h2>Analiz Raporu</h2>
+                <button id="reset-btn" class="btn-outline"><i class="fa-solid fa-rotate-right"></i> Yeni Tarama</button>
+            </div>
+            
+            <div class="dashboard">
+                <!-- Score Card -->
+                <div class="card score-card">
+                    <h3>Sahtecilik Skoru (Fraud Score)</h3>
+                    <div class="score-circle-wrapper">
+                        <svg class="progress-ring" width="160" height="160">
+                            <circle class="progress-ring__circle-bg" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                            <circle class="progress-ring__circle" id="score-ring" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                        </svg>
+                        <div class="score-value">
+                            <span id="final-score">0</span>%
+                        </div>
+                    </div>
+                    <div class="score-badge" id="score-badge">Hesaplanıyor...</div>
+                </div>
+
+                <!-- Details Card -->
+                <div class="card details-card">
+                    <h3>Yapay Zeka Geri Bildirimi</h3>
+                    <div class="ai-report">
+                        <p id="ai-reasoning">Analiz sonuçları yükleniyor...</p>
+                    </div>
+                    
+                    <div class="entities-found">
+                        <h4>Tespit Edilen Şüpheli Kurumlar:</h4>
+                        <div class="tags" id="suspicious-tags">
+                            <!-- Tags will be injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
